@@ -193,21 +193,6 @@ app.post('/api/cards', (req, res) => {
   res.status(201).json(buildPublicState());
 });
 
-app.delete('/api/cards/:tree/:id', (req, res) => {
-  const treeKey = String(req.params.tree || '').toLowerCase();
-  if (!VALID_TREES.includes(treeKey)) {
-    return res.status(400).json({ error: 'Geçersiz ağaç seçimi.' });
-  }
-  const cardId = String(req.params.id || '');
-  const tree = store.trees[treeKey];
-  tree.cards = tree.cards.filter((c) => c.id !== cardId);
-  if (cardId && !store.deletedCardIds.includes(cardId)) {
-    store.deletedCardIds.push(cardId);
-  }
-  saveStore();
-  res.json(buildPublicState());
-});
-
 // Hybrid persistence: restores ornaments & cards from client backup if Render restarted with empty store
 app.post('/api/sync', (req, res) => {
   const incoming = req.body?.trees;
