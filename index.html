@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#071224" />
+  <title>Bizim Ağacımız — Sadık &amp; Aysu 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <!-- Aurora Northern Lights & Stars Background -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora a1"></div>
+    <div class="aurora a2"></div>
+    <div class="aurora a3"></div>
+    <div id="starfield" class="starfield"></div>
+  </div>
+
+  <!-- Full-screen Snow & Fireworks Canvas -->
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <div class="app-shell">
+    <!-- Top Festive Header -->
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-title">🎄 Bizim Ağacımız</div>
+        <div class="brand-sub">Sadık &amp; Aysu · 2027 Dilekleri</div>
+      </div>
+
+      <div class="audio-controls">
+        <button id="btnMusic" class="icon-btn" title="Müzik Kutusunu Aç/Kapat" aria-label="Müzik">🎵</button>
+        <button id="btnSound" class="icon-btn" title="Ses Efektleri" aria-label="Ses">🔊</button>
+      </div>
+    </header>
+
+    <!-- New Year Midnight Countdown -->
+    <section class="countdown-card" aria-label="Yılbaşı Geri Sayımı">
+      <div class="countdown-label" id="countdownLabel">
+        ✨ Kartların açılmasına kalan süre · 31.12.2026 00:00
+      </div>
+      <div class="countdown-grid" id="countdownGrid">
+        <div class="cd-box"><b id="cdDays">00</b><span>GÜN</span></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-box"><b id="cdHours">00</b><span>SAAT</span></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-box"><b id="cdMins">00</b><span>DAKİKA</span></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-box"><b id="cdSecs">00</b><span>SANİYE</span></div>
+      </div>
+      <div class="unlocked-banner hidden" id="unlockedBanner">
+        🎆 Mutlu Yıllar Sadık &amp; Aysu! Tüm dilek kartları açıldı, dokunup okuyun! 🎆
+      </div>
+    </section>
+
+    <!-- Tree Switcher Tabs -->
+    <div class="tree-tabs" role="tablist">
+      <button class="tree-tab active" data-tree="sadik" role="tab">
+        <span>🌲 Sadık'ın Ağacı</span>
+        <em class="tab-count" id="countSadik">0</em>
+      </button>
+      <button class="tree-tab" data-tree="aysu" role="tab">
+        <span>🎄 Aysu'nun Ağacı</span>
+        <em class="tab-count" id="countAysu">0</em>
+      </button>
+      <button class="tree-tab desktop-only" data-tree="both" role="tab">
+        <span>✨ İkisi Yan Yana</span>
+      </button>
+    </div>
+
+    <!-- Trees Stage -->
+    <main class="trees-stage" id="treesStage" data-view="sadik">
+      <!-- SADIK'S TREE -->
+      <section class="tree-panel" data-panel="sadik">
+        <div class="tree-header-pill sadik-pill">
+          <strong>🌲 Sadık'ın Ağacı</strong>
+          <span id="metaSadik">0 süs · 0 dilek kartı</span>
+        </div>
+        <div class="tree-viewport" data-tree="sadik">
+          <div class="tree-svg-wrap" id="treeWrapSadik" data-tree="sadik"></div>
+          <div class="overlay-layer" id="ornLayerSadik"></div>
+          <div class="overlay-layer" id="cardLayerSadik"></div>
+        </div>
+      </section>
+
+      <!-- AYSU'S TREE -->
+      <section class="tree-panel" data-panel="aysu">
+        <div class="tree-header-pill aysu-pill">
+          <strong>🎄 Aysu'nun Ağacı</strong>
+          <span id="metaAysu">0 süs · 0 dilek kartı</span>
+        </div>
+        <div class="tree-viewport" data-tree="aysu">
+          <div class="tree-svg-wrap" id="treeWrapAysu" data-tree="aysu"></div>
+          <div class="overlay-layer" id="ornLayerAysu"></div>
+          <div class="overlay-layer" id="cardLayerAysu"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Festive Dock -->
+    <footer class="dock">
+      <div class="dock-mode-tabs">
+        <button class="mode-tab active" data-mode="decorate">✨ Ağacı Süsle</button>
+        <button class="mode-tab" data-mode="card">💌 Dilek Kartı As</button>
+      </div>
+
+      <!-- Ornament Palette -->
+      <div class="dock-body" id="decoratePanel">
+        <div class="orn-palette" id="ornPalette">
+          <button class="orn-btn active" data-orn="red"><span>🔴</span><small>Kırmızı</small></button>
+          <button class="orn-btn" data-orn="gold"><span>🟡</span><small>Altın</small></button>
+          <button class="orn-btn" data-orn="blue"><span>🔵</span><small>Buz</small></button>
+          <button class="orn-btn" data-orn="bow"><span>🎀</span><small>Kurdele</small></button>
+          <button class="orn-btn" data-orn="bell"><span>🔔</span><small>Çan</small></button>
+          <button class="orn-btn" data-orn="candy"><span>🍬</span><small>Şeker</small></button>
+          <button class="orn-btn" data-orn="star"><span>⭐</span><small>Yıldız</small></button>
+          <button class="orn-btn" data-orn="snow"><span>❄️</span><small>Kar</small></button>
+          <button class="orn-btn delete-mode" data-orn="delete"><span>🗑️</span><small>Sil</small></button>
+        </div>
+        <div class="dock-hint" id="dockHint">Ağaçta istediğin yere dokun, süsü as ✨</div>
+      </div>
+
+      <!-- Wish Card Action -->
+      <div class="dock-body hidden" id="cardPanel">
+        <button id="btnOpenWriteCard" class="btn-festive btn-full">
+          <span>💌 Yeni Yıl Dilek Kartı Yaz &amp; Ağaca As</span>
+        </button>
+        <div class="dock-hint">Kartlar 31 Aralık 2026 gecesi saat 00:00'da açılır 🔒</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================= WRITE WISH CARD MODAL ================= -->
+  <div id="writeModal" class="modal-backdrop hidden">
+    <div class="modal-card write-card">
+      <div class="modal-head">
+        <h2>💌 Yılbaşı Dilek Kartı</h2>
+        <button class="icon-btn" id="btnCloseWrite" aria-label="Kapat">✕</button>
+      </div>
+
+      <form id="writeForm">
+        <div class="field-group">
+          <label>Hangi ağaca asılsın?</label>
+          <div class="segmented" id="cardTreeSelect">
+            <button type="button" class="seg-btn active" data-target="sadik">🌲 Sadık'ın Ağacı</button>
+            <button type="button" class="seg-btn" data-target="aysu">🎄 Aysu'nun Ağacı</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Kart Görünümü</label>
+          <div class="style-picker" id="cardStylePicker">
+            <button type="button" class="style-btn active" data-style="envelope">💌</button>
+            <button type="button" class="style-btn" data-style="tree">🎄</button>
+            <button type="button" class="style-btn" data-style="snow">❄️</button>
+            <button type="button" class="style-btn" data-style="star">⭐</button>
+            <button type="button" class="style-btn" data-style="gift">🎁</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label for="cardAuthor">Kimden?</label>
+            <input id="cardAuthor" type="text" maxlength="30" placeholder="Örn: Sadık / Aysu" required />
+          </div>
+          <div class="field-group">
+            <label for="cardHint">Dışta görünecek başlık</label>
+            <input id="cardHint" type="text" maxlength="60" placeholder="Örn: Gizli yılbaşı dileğim" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="cardMessage">🔒 Yılbaşı gecesi 00:00'da açılacak gizli notun</label>
+          <textarea id="cardMessage" maxlength="600" rows="4" placeholder="Sevgiline yeni yıl dileklerini ve notunu yaz..." required></textarea>
+        </div>
+
+        <button type="submit" id="btnSaveCard" class="btn-festive btn-full">
+          <span>🎄 Kartı Mühürle &amp; Ağaca As</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= VIEW CARD MODAL (LOCKED / UNLOCKED) ================= -->
+  <div id="viewModal" class="modal-backdrop hidden">
+    <div class="modal-card view-card">
+      <div class="modal-head">
+        <span class="card-badge" id="viewBadge">🔒 KİLİTLİ KART</span>
+        <button class="icon-btn" id="btnCloseView" aria-label="Kapat">✕</button>
+      </div>
+
+      <div id="lockedView" class="locked-envelope">
+        <div class="wax-seal-wrap">
+          <div class="envelope-body">
+            <div class="envelope-flap"></div>
+            <div class="wax-seal">🔒</div>
+          </div>
+        </div>
+        <h3 class="view-hint" id="lockedHint">Gizli Dilek</h3>
+        <p class="view-author" id="lockedAuthor">Kimden: —</p>
+        <p class="view-lock-note">
+          Bu dilek kartı balmumu mühürle kilitlendi.<br />
+          <strong>31 Aralık 2026 gecesi saat 00:00'da</strong> otomatik açılacak! ✨
+        </p>
+        <div class="mini-countdown" id="modalCountdown">--g --s --d --sn</div>
+      </div>
+
+      <div id="unlockedView" class="unlocked-letter hidden">
+        <div class="letter-emoji" id="unlockedEmoji">💌</div>
+        <h3 class="letter-title" id="unlockedHint">Yeni Yıl Dileği</h3>
+        <div class="letter-paper" id="unlockedMessage"></div>
+        <p class="letter-sign" id="unlockedAuthor">— Kimden</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
