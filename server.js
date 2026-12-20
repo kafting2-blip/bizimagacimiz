@@ -26,6 +26,7 @@ app.get('/health', (_req, res) => {
 
 function emptyState() {
   return {
+    deletedCardIds: ['mxw1yxm2_006b09fb'],
     trees: {
       sadik: { ornaments: [], cards: [] },
       aysu: { ornaments: [], cards: [] },
@@ -39,6 +40,15 @@ try {
     const parsed = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
     if (parsed && parsed.trees && parsed.trees.sadik && parsed.trees.aysu) {
       store = parsed;
+      if (!Array.isArray(store.deletedCardIds)) store.deletedCardIds = [];
+      if (!store.deletedCardIds.includes('mxw1yxm2_006b09fb')) {
+        store.deletedCardIds.push('mxw1yxm2_006b09fb');
+      }
+      for (const tk of VALID_TREES) {
+        store.trees[tk].cards = (store.trees[tk].cards || []).filter(
+          (c) => !store.deletedCardIds.includes(c.id)
+        );
+      }
     }
   }
 } catch {
@@ -183,6 +193,21 @@ app.post('/api/cards', (req, res) => {
   res.status(201).json(buildPublicState());
 });
 
+app.delete('/api/cards/:tree/:id', (req, res) => {
+  const treeKey = String(req.params.tree || '').toLowerCase();
+  if (!VALID_TREES.includes(treeKey)) {
+    return res.status(400).json({ error: 'Geçersiz ağaç seçimi.' });
+  }
+  const cardId = String(req.params.id || '');
+  const tree = store.trees[treeKey];
+  tree.cards = tree.cards.filter((c) => c.id !== cardId);
+  if (cardId && !store.deletedCardIds.includes(cardId)) {
+    store.deletedCardIds.push(cardId);
+  }
+  saveStore();
+  res.json(buildPublicState());
+});
+
 // Hybrid persistence: restores ornaments & cards from client backup if Render restarted with empty store
 app.post('/api/sync', (req, res) => {
   const incoming = req.body?.trees;
@@ -217,7 +242,7 @@ app.post('/api/sync', (req, res) => {
       const existingCardIds = new Set(dst.cards.map((c) => c.id));
       for (const token of src.cardBackups) {
         const c = decodeBackup(token);
-        if (!c || existingCardIds.has(c.id)) continue;
+        if (!c || existingCardIds.has(c.id) || store.deletedCardIds.includes(c.id)) continue;
         if (dst.cards.length >= 60) break;
         dst.cards.push({
           id: String(c.id).slice(0, 40),

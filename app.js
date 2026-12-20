@@ -510,7 +510,7 @@
       btn.title = `${c.author}: ${c.hint}`;
       btn.addEventListener('click', (ev) => {
         ev.stopPropagation();
-        openCardModal(c);
+        openCardModal(c, treeKey);
       });
       cardLayer.appendChild(btn);
     });
@@ -726,8 +726,8 @@
   });
 
   // View card modal
-  function openCardModal(card) {
-    activeViewCard = card;
+  function openCardModal(card, treeKey) {
+    activeViewCard = { ...card, tree: treeKey };
     const badge = document.getElementById('viewBadge');
     const lockedView = document.getElementById('lockedView');
     const unlockedView = document.getElementById('unlockedView');
@@ -760,6 +760,26 @@
   document.getElementById('btnCloseView').addEventListener('click', () => {
     activeViewCard = null;
     viewModal.classList.add('hidden');
+  });
+
+  document.getElementById('btnDeleteCard').addEventListener('click', async () => {
+    if (!activeViewCard) return;
+    if (!confirm('Bu dilek kartını ağaçtan kaldırmak istiyor musun?')) return;
+    try {
+      const r = await fetch(
+        `/api/cards/${encodeURIComponent(activeViewCard.tree)}/${encodeURIComponent(activeViewCard.id)}`,
+        { method: 'DELETE' }
+      );
+      if (r.ok) {
+        sfx.remove();
+        activeViewCard = null;
+        viewModal.classList.add('hidden');
+        applyState(await r.json());
+        toast('🗑️ Kart kaldırıldı.');
+      }
+    } catch {
+      toast('Bağlantı hatası, tekrar dene.');
+    }
   });
 
   [writeModal, viewModal].forEach((m) => {
