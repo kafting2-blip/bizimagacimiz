@@ -10,7 +10,12 @@ const PORT = process.env.PORT || 3460;
 const UNLOCK_AT = Date.parse('2027-01-01T00:00:00+03:00');
 const DATA_FILE = path.join(__dirname, 'data.json');
 const VALID_TREES = ['sadik', 'aysu'];
-const VALID_ORNAMENTS = ['red', 'gold', 'blue', 'bow', 'bell', 'candy', 'star', 'snow'];
+const VALID_ORNAMENTS = [
+  'red', 'gold', 'blue', 'purple', 'green', 'white',
+  'bow', 'bell', 'candy', 'lollipop', 'cookie', 'bear',
+  'star', 'sparkle', 'snow', 'snowman', 'santa', 'deer',
+  'sock', 'heart', 'gift', 'candle',
+];
 const VALID_CARD_STYLES = ['envelope', 'tree', 'snow', 'star', 'gift'];
 
 app.use(express.json({ limit: '1mb' }));
@@ -133,15 +138,15 @@ app.post('/api/ornaments', (req, res) => {
   }
   const type = VALID_ORNAMENTS.includes(req.body?.type) ? req.body.type : 'red';
   const tree = store.trees[treeKey];
-  if (tree.ornaments.length >= 80) {
-    return res.status(400).json({ error: 'Bu ağaçta en fazla 80 süs olabilir.' });
+  if (tree.ornaments.length >= 250) {
+    return res.status(400).json({ error: 'Bu ağaçta en fazla 250 süs olabilir.' });
   }
 
   const ornament = {
     id: makeId(),
     type,
-    x: clampCoord(req.body?.x, 12, 88),
-    y: clampCoord(req.body?.y, 16, 86),
+    x: clampCoord(req.body?.x, 8, 92),
+    y: clampCoord(req.body?.y, 10, 90),
     createdAt: new Date().toISOString(),
   };
   tree.ornaments.push(ornament);
@@ -210,12 +215,12 @@ app.post('/api/sync', (req, res) => {
       const existingOrnIds = new Set(dst.ornaments.map((o) => o.id));
       for (const o of src.ornaments) {
         if (!o || !o.id || existingOrnIds.has(o.id)) continue;
-        if (dst.ornaments.length >= 80) break;
+        if (dst.ornaments.length >= 250) break;
         dst.ornaments.push({
           id: String(o.id).slice(0, 40),
           type: VALID_ORNAMENTS.includes(o.type) ? o.type : 'red',
-          x: clampCoord(o.x, 12, 88),
-          y: clampCoord(o.y, 16, 86),
+          x: clampCoord(o.x, 8, 92),
+          y: clampCoord(o.y, 10, 90),
           createdAt: o.createdAt || new Date().toISOString(),
         });
         existingOrnIds.add(o.id);

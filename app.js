@@ -3,11 +3,25 @@
     red: '🔴',
     gold: '🟡',
     blue: '🔵',
+    purple: '🟣',
+    green: '🟢',
+    white: '⚪',
     bow: '🎀',
     bell: '🔔',
     candy: '🍬',
+    lollipop: '🍭',
+    cookie: '🍪',
+    bear: '🧸',
     star: '⭐',
+    sparkle: '✨',
     snow: '❄️',
+    snowman: '⛄',
+    santa: '🎅',
+    deer: '🦌',
+    sock: '🧦',
+    heart: '❤️',
+    gift: '🎁',
+    candle: '🕯️',
   };
 
   const CARD_EMOJI = {
@@ -277,7 +291,7 @@
       .join('');
 
     return `
-      <svg viewBox="0 0 320 480" xmlns="http://www.w3.org/2000/svg" aria-label="Yılbaşı Ağacı">
+      <svg viewBox="24 22 272 446" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" aria-label="Yılbaşı Ağacı">
         <defs>
           <linearGradient id="pine-${isAysu ? 'a' : 's'}" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="${gTop}" />
@@ -612,7 +626,7 @@
       const y = ((e.clientY - rect.top) / rect.height) * 100;
 
       // Ignore taps way outside pine silhouette
-      if (y < 14 || y > 88 || x < 12 || x > 88) return;
+      if (y < 10 || y > 90 || x < 8 || x > 92) return;
 
       sfx.ornament();
       // Local mini sparkle
@@ -630,6 +644,11 @@
         });
       }
 
+      // Instant optimistic placement so decorating feels snappy
+      const tempId = 'tmp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      state.trees[treeKey].ornaments.push({ id: tempId, type: selectedOrn, x, y });
+      renderTree(treeKey);
+
       try {
         const r = await fetch('/api/ornaments', {
           method: 'POST',
@@ -638,10 +657,14 @@
         });
         if (r.ok) applyState(await r.json());
         else {
+          state.trees[treeKey].ornaments = state.trees[treeKey].ornaments.filter((o) => o.id !== tempId);
+          renderTree(treeKey);
           const err = await r.json().catch(() => ({}));
           if (err.error) toast(err.error);
         }
       } catch {
+        state.trees[treeKey].ornaments = state.trees[treeKey].ornaments.filter((o) => o.id !== tempId);
+        renderTree(treeKey);
         toast('Bağlantı hatası, tekrar dene.');
       }
     });
